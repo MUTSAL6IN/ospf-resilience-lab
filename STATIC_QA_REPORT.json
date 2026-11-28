@@ -1,0 +1,26 @@
+{
+  "status": "STATIC_CHECKED_NOT_RUNTIME_TESTED",
+  "runtime_tested": false,
+  "reason": "Docker and Containerlab are not installed in this execution environment",
+  "ospf_routers": 4,
+  "endpoint_hosts": 2,
+  "interconnections": 6,
+  "expected_primary": [
+    "r1",
+    "r2",
+    "r4"
+  ],
+  "expected_backup": [
+    "r1",
+    "r3",
+    "r4"
+  ],
+  "results": "No actual experimental results available yet",
+  "checks_passed": [
+    "YAML parsing",
+    "static interface/subnet/cost verification",
+    "Python syntax",
+    "probe parser synthetic unit test",
+    "aggregation empty-result behavior"
+  ]
+}

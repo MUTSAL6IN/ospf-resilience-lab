@@ -1,0 +1,24 @@
+# Python bytecode and temporary editor files
+__pycache__/
+*.py[cod]
+*.tmp
+*.swp
+*.swo
+*~
+
+# Local secrets and private key material
+.env
+.env.*
+!.env.example
+secrets/
+*.key
+*.key.pem
+*-key.pem
+*_key.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Containerlab runtime directory for this topology
+/clab-ospf-resilience/
