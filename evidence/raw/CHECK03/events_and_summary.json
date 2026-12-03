@@ -1,0 +1,51 @@
+{
+  "trial": "CHECK03",
+  "mode": "check-only",
+  "started_utc": "2026-12-03T14:58:32.912657+00:00",
+  "events": [
+    {
+      "event": "preflight_passed",
+      "utc": "2026-12-03T14:58:34.700058+00:00",
+      "epoch_s": 1796309914.7000809,
+      "elapsed_monotonic_s": 1.7874324849999539
+    }
+  ],
+  "errors": [],
+  "destination": "198.51.100.10",
+  "lab_name": "ospf-resilience",
+  "probe_interval_s": 0.2,
+  "durations_s": {
+    "baseline": 10,
+    "failure": 30,
+    "recovery": 35
+  },
+  "measurement_caution": "Observed ICMP reachability; not exact OSPF convergence.",
+  "failure_scope": "R2 eth2 and R4 eth1 administratively disabled sequentially; not atomic.",
+  "preflight_probe_summary": {
+    "packets_transmitted": 5,
+    "packets_received": 5,
+    "packets_lost": 0,
+    "packet_loss_percent": 0.0,
+    "reply_count_with_timestamp": 5,
+    "first_reply_seq": 1,
+    "last_reply_seq": 5,
+    "first_reply_epoch_s": 1796309913.32152,
+    "last_reply_epoch_s": 1796309914.135341,
+    "longest_interior_missing_sequence_run": 0,
+    "largest_reply_to_reply_gap_seconds": 0,
+    "largest_interior_gap": null,
+    "interior_gaps": [],
+    "probe_interval_seconds": 0.2,
+    "rtt_ms": {
+      "min": 0.073,
+      "avg": 0.204,
+      "max": 0.644,
+      "mdev": 0.22
+    },
+    "interpretation": "Missing ICMP sequences and reply gaps; zero missing probes is not proof of zero interruption. RTT covers all received probes."
+  },
+  "restoration_verified": null,
+  "fault_attempted": false,
+  "ended_utc": "2026-12-03T14:58:34.700408+00:00",
+  "status": "PASS"
+}

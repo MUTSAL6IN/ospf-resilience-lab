@@ -1,0 +1,6 @@
+r1 running none quay.io/frrouting/frr:containerlab-10.7.1 sha256:f7d98e4faa24333c1fdb638f72678111de07a7aef90566132655dbadceca86c7
+r2 running none quay.io/frrouting/frr:containerlab-10.7.1 sha256:f7d98e4faa24333c1fdb638f72678111de07a7aef90566132655dbadceca86c7
+r3 running none quay.io/frrouting/frr:containerlab-10.7.1 sha256:f7d98e4faa24333c1fdb638f72678111de07a7aef90566132655dbadceca86c7
+r4 running none quay.io/frrouting/frr:containerlab-10.7.1 sha256:f7d98e4faa24333c1fdb638f72678111de07a7aef90566132655dbadceca86c7
+h1 running none nicolaka/netshoot:v0.14 sha256:7f08c4aff13ff61a35d30e30c5c1ea8396eac6ab4ce19fd02d5a4b3b5d0d09a2
+h2 running none nicolaka/netshoot:v0.14 sha256:7f08c4aff13ff61a35d30e30c5c1ea8396eac6ab4ce19fd02d5a4b3b5d0d09a2

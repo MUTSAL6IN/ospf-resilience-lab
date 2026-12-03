@@ -1,0 +1,10 @@
+PING 198.51.100.10 (198.51.100.10) 56(84) bytes of data.
+[1796310496.460604] 64 bytes from 198.51.100.10: icmp_seq=1 ttl=61 time=0.080 ms
+[1796310496.662636] 64 bytes from 198.51.100.10: icmp_seq=2 ttl=61 time=0.091 ms
+[1796310496.866646] 64 bytes from 198.51.100.10: icmp_seq=3 ttl=61 time=0.089 ms
+[1796310497.070419] 64 bytes from 198.51.100.10: icmp_seq=4 ttl=61 time=0.063 ms
+[1796310497.278655] 64 bytes from 198.51.100.10: icmp_seq=5 ttl=61 time=0.093 ms
+
+--- 198.51.100.10 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 844ms
+rtt min/avg/max/mdev = 0.063/0.083/0.093/0.011 ms

@@ -1,0 +1,236 @@
+{
+  "trial": "T01",
+  "mode": "measured",
+  "started_utc": "2026-12-03T15:08:15.994974+00:00",
+  "events": [
+    {
+      "event": "preflight_passed",
+      "utc": "2026-12-03T15:08:17.965449+00:00",
+      "epoch_s": 1796310497.9654713,
+      "elapsed_monotonic_s": 1.9705067520001194
+    },
+    {
+      "event": "ping_launch_requested",
+      "utc": "2026-12-03T15:08:17.965829+00:00",
+      "epoch_s": 1796310497.965839,
+      "elapsed_monotonic_s": 1.9708745689999887,
+      "count": 475
+    },
+    {
+      "event": "ping_started",
+      "utc": "2026-12-03T15:08:17.966197+00:00",
+      "epoch_s": 1796310497.9662156,
+      "elapsed_monotonic_s": 1.97125135400006
+    },
+    {
+      "event": "link_command_start",
+      "utc": "2026-12-03T15:08:28.187507+00:00",
+      "epoch_s": 1796310508.1875124,
+      "elapsed_monotonic_s": 12.192547894999961,
+      "node": "r2",
+      "interface": "eth2",
+      "state": "down"
+    },
+    {
+      "event": "link_command_completed",
+      "utc": "2026-12-03T15:08:28.245222+00:00",
+      "epoch_s": 1796310508.245241,
+      "elapsed_monotonic_s": 12.250276232000033,
+      "node": "r2",
+      "interface": "eth2",
+      "state": "down"
+    },
+    {
+      "event": "link_state_verified",
+      "utc": "2026-12-03T15:08:28.296339+00:00",
+      "epoch_s": 1796310508.296358,
+      "elapsed_monotonic_s": 12.301393798999925,
+      "node": "r2",
+      "interface": "eth2",
+      "state": "down",
+      "output": "8: eth2@if9: <BROADCAST,MULTICAST> mtu 9500 qdisc noqueue state DOWN mode DEFAULT group default \\    link/ether aa:c1:ab:0f:8a:ec brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-ebed7f62cb896411"
+    },
+    {
+      "event": "link_command_start",
+      "utc": "2026-12-03T15:08:28.296560+00:00",
+      "epoch_s": 1796310508.2965684,
+      "elapsed_monotonic_s": 12.30160404000003,
+      "node": "r4",
+      "interface": "eth1",
+      "state": "down"
+    },
+    {
+      "event": "link_command_completed",
+      "utc": "2026-12-03T15:08:28.349439+00:00",
+      "epoch_s": 1796310508.3494604,
+      "elapsed_monotonic_s": 12.354496038999969,
+      "node": "r4",
+      "interface": "eth1",
+      "state": "down"
+    },
+    {
+      "event": "link_state_verified",
+      "utc": "2026-12-03T15:08:28.400381+00:00",
+      "epoch_s": 1796310508.400409,
+      "elapsed_monotonic_s": 12.405444794000005,
+      "node": "r4",
+      "interface": "eth1",
+      "state": "down",
+      "output": "9: eth1@if8: <BROADCAST,MULTICAST> mtu 9500 qdisc noqueue state DOWN mode DEFAULT group default \\    link/ether aa:c1:ab:86:d4:7b brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-93e9734b7b82cc4a"
+    },
+    {
+      "event": "both_link_ends_disabled",
+      "utc": "2026-12-03T15:08:28.400863+00:00",
+      "epoch_s": 1796310508.4008808,
+      "elapsed_monotonic_s": 12.405916466000008
+    },
+    {
+      "event": "backup_path_observed",
+      "utc": "2026-12-03T15:08:28.526776+00:00",
+      "epoch_s": 1796310508.5267828,
+      "elapsed_monotonic_s": 12.531818776000136,
+      "yes": true
+    },
+    {
+      "event": "link_command_start",
+      "utc": "2026-12-03T15:08:59.034462+00:00",
+      "epoch_s": 1796310539.0345383,
+      "elapsed_monotonic_s": 42.40637738800001,
+      "node": "r2",
+      "interface": "eth2",
+      "state": "up"
+    },
+    {
+      "event": "link_command_completed",
+      "utc": "2026-12-03T15:08:59.160476+00:00",
+      "epoch_s": 1796310539.1605093,
+      "elapsed_monotonic_s": 42.53234869500011,
+      "node": "r2",
+      "interface": "eth2",
+      "state": "up"
+    },
+    {
+      "event": "link_state_verified",
+      "utc": "2026-12-03T15:08:59.251083+00:00",
+      "epoch_s": 1796310539.251101,
+      "elapsed_monotonic_s": 42.622940024999934,
+      "node": "r2",
+      "interface": "eth2",
+      "state": "up",
+      "output": "8: eth2@if9: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 9500 qdisc noqueue state DOWN mode DEFAULT group default \\    link/ether aa:c1:ab:0f:8a:ec brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-ebed7f62cb896411"
+    },
+    {
+      "event": "link_command_start",
+      "utc": "2026-12-03T15:08:59.251314+00:00",
+      "epoch_s": 1796310539.2513218,
+      "elapsed_monotonic_s": 42.62316096199993,
+      "node": "r4",
+      "interface": "eth1",
+      "state": "up"
+    },
+    {
+      "event": "link_command_completed",
+      "utc": "2026-12-03T15:08:59.342718+00:00",
+      "epoch_s": 1796310539.3427413,
+      "elapsed_monotonic_s": 42.71458021900003,
+      "node": "r4",
+      "interface": "eth1",
+      "state": "up"
+    },
+    {
+      "event": "link_state_verified",
+      "utc": "2026-12-03T15:08:59.416347+00:00",
+      "epoch_s": 1796310539.416376,
+      "elapsed_monotonic_s": 42.78821514800006,
+      "node": "r4",
+      "interface": "eth1",
+      "state": "up",
+      "output": "9: eth1@if8: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9500 qdisc noqueue state UP mode DEFAULT group default \\    link/ether aa:c1:ab:86:d4:7b brd ff:ff:ff:ff:ff:ff link-netnsid 1\\    altname clab-o-93e9734b7b82cc4a"
+    },
+    {
+      "event": "both_link_ends_restore_attempted",
+      "utc": "2026-12-03T15:08:59.416697+00:00",
+      "epoch_s": 1796310539.4167113,
+      "elapsed_monotonic_s": 42.78855058099998,
+      "success": true
+    },
+    {
+      "event": "primary_path_restored",
+      "utc": "2026-12-03T15:09:11.581288+00:00",
+      "epoch_s": 1796310551.581308,
+      "elapsed_monotonic_s": 54.03550876300005,
+      "yes": true
+    },
+    {
+      "event": "recovery_window_completed",
+      "utc": "2026-12-03T15:09:35.525446+00:00",
+      "epoch_s": 1796310575.5254564,
+      "elapsed_monotonic_s": 77.979660663
+    }
+  ],
+  "errors": [],
+  "destination": "198.51.100.10",
+  "lab_name": "ospf-resilience",
+  "probe_interval_s": 0.2,
+  "durations_s": {
+    "baseline": 10,
+    "failure": 30,
+    "recovery": 35
+  },
+  "measurement_caution": "Observed ICMP reachability; not exact OSPF convergence.",
+  "failure_scope": "R2 eth2 and R4 eth1 administratively disabled sequentially; not atomic.",
+  "preflight_probe_summary": {
+    "packets_transmitted": 5,
+    "packets_received": 5,
+    "packets_lost": 0,
+    "packet_loss_percent": 0.0,
+    "reply_count_with_timestamp": 5,
+    "first_reply_seq": 1,
+    "last_reply_seq": 5,
+    "first_reply_epoch_s": 1796310496.460604,
+    "last_reply_epoch_s": 1796310497.278655,
+    "longest_interior_missing_sequence_run": 0,
+    "largest_reply_to_reply_gap_seconds": 0,
+    "largest_interior_gap": null,
+    "interior_gaps": [],
+    "probe_interval_seconds": 0.2,
+    "rtt_ms": {
+      "min": 0.063,
+      "avg": 0.083,
+      "max": 0.093,
+      "mdev": 0.011
+    },
+    "interpretation": "Missing ICMP sequences and reply gaps; zero missing probes is not proof of zero interruption. RTT covers all received probes."
+  },
+  "planned_probe_count": 475,
+  "ping_deadline_seconds": 100,
+  "failure_hold_actual_s": 30.000298574999988,
+  "ping_process_return_code": 0,
+  "probe_summary": {
+    "packets_transmitted": 475,
+    "packets_received": 475,
+    "packets_lost": 0,
+    "packet_loss_percent": 0.0,
+    "reply_count_with_timestamp": 475,
+    "first_reply_seq": 1,
+    "last_reply_seq": 475,
+    "first_reply_epoch_s": 1796310498.011029,
+    "last_reply_epoch_s": 1796310597.197726,
+    "longest_interior_missing_sequence_run": 0,
+    "largest_reply_to_reply_gap_seconds": 0,
+    "largest_interior_gap": null,
+    "interior_gaps": [],
+    "probe_interval_seconds": 0.2,
+    "rtt_ms": {
+      "min": 0.055,
+      "avg": 0.123,
+      "max": 0.409,
+      "mdev": 0.046
+    },
+    "interpretation": "Missing ICMP sequences and reply gaps; zero missing probes is not proof of zero interruption. RTT covers all received probes."
+  },
+  "restoration_verified": true,
+  "fault_attempted": true,
+  "ended_utc": "2026-12-03T15:09:58.175571+00:00",
+  "status": "PASS"
+}

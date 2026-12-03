@@ -1,0 +1,48 @@
+# COIT-473 Assignment 3 | supplemental controlled OSPF lab
+# Native FRR kind requires containerlab >= 0.80; images pinned to release tags.
+name: ospf-resilience
+mgmt:
+  skip-when-unused: true
+topology:
+  defaults:
+    network-mode: none
+  groups:
+    routers:
+      kind: frr
+      image: quay.io/frrouting/frr:containerlab-10.7.1
+      daemons:
+        - ospfd
+  nodes:
+    r1:
+      group: routers
+      startup-config: configs/r1.conf
+    r2:
+      group: routers
+      startup-config: configs/r2.conf
+    r3:
+      group: routers
+      startup-config: configs/r3.conf
+    r4:
+      group: routers
+      startup-config: configs/r4.conf
+    h1:
+      kind: linux
+      image: nicolaka/netshoot:v0.14
+      cmd: sleep infinity
+      exec:
+        - ip addr add 192.0.2.10/24 dev eth1
+        - ip route replace default via 192.0.2.1 dev eth1
+    h2:
+      kind: linux
+      image: nicolaka/netshoot:v0.14
+      cmd: sleep infinity
+      exec:
+        - ip addr add 198.51.100.10/24 dev eth1
+        - ip route replace default via 198.51.100.1 dev eth1
+  links:
+    - endpoints: ["r1:eth1", "r2:eth1"]
+    - endpoints: ["r2:eth2", "r4:eth1"]
+    - endpoints: ["r1:eth2", "r3:eth1"]
+    - endpoints: ["r3:eth2", "r4:eth2"]
+    - endpoints: ["h1:eth1", "r1:eth3"]
+    - endpoints: ["h2:eth1", "r4:eth3"]
