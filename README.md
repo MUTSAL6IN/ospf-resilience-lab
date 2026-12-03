@@ -1,167 +1,163 @@
-# COIT-473 Assignment 3 — OSPF Link-Failure Lab (Supplementary Experiment)
+# OSPF Resilience Lab
 
-**Status: Designed and statically checked. NOT EXECUTED on a real container runtime in the creation environment.**
+**COIT-473 | Network Analysis and Design Simulation | Assignment 3**
 
-## Scientific objective
+A supplementary, controlled network-emulation study of OSPF route selection and resilience during an administrative link outage. It supports the literature review; it is not a substitute for published research or evidence from production networks.
 
-Study route selection and reachability interruption when a **single primary physical link** fails within a four-router **OSPF area 0** testbed. A separately documented literature review remains the primary academic deliverable. This lab is only supplementary evidence and must not be presented as a replication of a published testbed.
+## Study design
 
-## Prerequisites
+![Diamond topology](analysis/06_topology.png)
 
-- Ubuntu Linux machine/VM, or WSL2 Linux on Windows, with hardware virtualization enabled.
-- Docker daemon and Containerlab **0.80 or newer**, as required for native `frr` kind.
-- Online access to pull images `quay.io/frrouting/frr:containerlab-10.7.1` and `nicolaka/netshoot:v0.14`.
-- Root or equivalent privileges to deploy network links. Work only in an isolated lab environment.
-- Practical suggestion: at least 4 GB free RAM and enough disk space for containers.
+Four FRRouting routers run OSPFv2 in area 0; two Linux hosts generate and receive ICMP probes. Inter-router links are point-to-point; the host-facing router interfaces are passive. Hello/dead intervals are 10/40 s. Link costs are symmetric: R1–R2 = 10, R2–R4 = 10, R1–R3 = 30, R3–R4 = 10. The destination LAN interface has cost 10.
 
-Official docs:
-- https://containerlab.dev/install/
-- https://containerlab.dev/windows/
-- https://containerlab.dev/manual/kinds/frr/
-- https://containerlab.dev/lab-examples/frr01/
-- https://docs.frrouting.org/en/latest/ospfd.html
+| Phase | H1 to H2 forwarding path | R1 OSPF metric to destination LAN |
+|---|---|---:|
+| Baseline | H1–R1–R2–R4–H2 | 30 |
+| R2–R4 administratively disabled | H1–R1–R3–R4–H2 | 50 |
+| Restoration | H1–R1–R2–R4–H2 | 30 |
 
-The official installation guide gives a quick setup command for a test VM:
+H1: `192.0.2.10/24`, gateway `192.0.2.1`; H2: `198.51.100.10/24`, gateway `198.51.100.1`. The addresses are documentation prefixes used inside the isolated lab.
 
-```sh
-curl -sL https://containerlab.dev/setup | sudo -E bash -s "all"
+## Measured results
+
+Five formal trials (T01–T05, 3 December 2026) followed a separate pilot (PILOT01, 29 November 2026). Each formal trial used a nominal 10 s baseline, 30 s outage hold, 35 s recovery window, and 20 s additional probe budget; 475 ICMP probes at a configured interval of 0.20 s. The R2 eth2 and R4 eth1 endpoints were disabled and enabled sequentially, not atomically. Each trial passed the recorded route, restoration and measurement checks. Full OSPF adjacencies were checked before and after each formal trial.
+
+| Formal trial | Sent | Received | Loss | Mean ping RTT (ms) | Backup observation (ms) | Primary restoration observation (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| T01 | 475 | 475 | 0% | 0.123 | 125.902 | 11.247 |
+| T02 | 475 | 475 | 0% | 0.168 | 194.546 | 10.760 |
+| T03 | 475 | 475 | 0% | 0.177 | 190.537 | 6.267 |
+| T04 | 475 | 475 | 0% | 0.175 | 179.429 | 11.132 |
+| T05 | 475 | 475 | 0% | 0.174 | 187.247 | 11.155 |
+| Total / mean | 2,375 | 2,375 | 0% | 0.1634 | 175.532 | 10.112 |
+
+The last three columns in the final row are means across trials. Sample standard deviations are 0.022832 ms for mean ping RTT, 28.294 ms for backup observation delay and 2.157 s for primary restoration observation delay. Pilot and preflight probes are excluded. All 15 formal traceroutes confirm the expected primary/alternate/primary paths. See the [analysis notes](analysis/README.md), [trial metrics](analysis/trial_metrics.csv), [descriptive statistics](analysis/formal_statistics.csv) and [individual reply records](analysis/probe_replies.csv).
+
+![Backup-route observation delay](analysis/01_backup_observation.png)
+
+![Primary-route restoration observation delay](analysis/02_primary_restoration.png)
+
+Additional figures: [mean RTT](analysis/03_mean_rtt.png), [maximum consecutive reply spacing](analysis/04_reply_spacing.png), [T01 RTT timeline](analysis/05_T01_rtt_timeline.png).
+
+## Interpretation and limitations
+
+- Backup observation delay is measured from verification that both link ends are disabled to the first successful backup-route observation. Restoration observation delay is measured from the successful administrative restoration event to observation of the primary route. These are host-side monotonic-clock differences including command and polling delays, not direct OSPF control-plane convergence times. The first endpoint is disabled before the backup timing reference.
+- Zero observed loss is not proof of uninterrupted reachability. The maximum observed consecutive reply spacing across formal trials was 1.382421 s (T04, during baseline), despite the configured 0.20 s probe interval. Sender timestamps were not captured; the cause and exact outage duration cannot be established from these logs.
+- RTT is a round-trip measure covering all phases and the measurement tail. The mean of rounded per-trial ping summaries (0.1634 ms) differs from the mean of displayed raw per-reply RTT values (0.164003 ms).
+- Five repetitions of one administrative link-failure scenario on a single emulated topology are descriptive; they do not establish production-network performance, silent-failure detection time, or statistical independence across network deployments.
+
+## Repository guide
+
+| Location | Purpose |
+|---|---|
+| [`ospf-resilience.runtime.clab.yml`](ospf-resilience.runtime.clab.yml) | Validated isolated runtime topology: network mode `none`, management bridge skipped when unused |
+| [`configs/`](configs/) | Router configurations |
+| [`scripts/run_trial_v2.py`](scripts/run_trial_v2.py) | Runner used for pilot and formal measurements; validates selected/installed OSPF route and kernel next hop |
+| [`evidence/raw/`](evidence/raw/) | Original trial logs, pilot, CHECK03, topology, runner and batch log |
+| [`evidence/archives/`](evidence/archives/) | Original exported archives and SHA-256 manifest |
+| [`analysis/`](analysis/) | Derived CSV files, figures and analysis notes |
+| `ospf-resilience.clab.yml`, `scripts/run_trial.py`, `scripts/aggregate.py`, `results/`, `STATIC_QA_REPORT.json` | Historical initial implementation and static QA; not the source of the reported formal measurements |
+
+The initial runner and aggregation script are retained for development provenance. Use the v2 runner for any new measured trial; the initial `results/all_trials.csv` is not the formal dataset. Runtime source version: `a8a1070204dd393d8102c4717db14235b436fdf5`; evidence import: `a648e78`.
+
+## Verify archived evidence (no Docker or elevated privileges needed)
+
+From the repository root:
+
+```bash
+(cd evidence/archives && sha256sum -c SHA256SUMS)
+(cd evidence/raw && sha256sum --strict -c SHA256SUMS)
+cmp evidence/raw/ospf-resilience.clab.yml ospf-resilience.runtime.clab.yml
+cmp evidence/raw/run_trial_v2.py scripts/run_trial_v2.py
+for r in r1 r2 r3 r4; do cmp "evidence/raw/configs/$r.conf" "configs/$r.conf"; done
 ```
 
-Review the script and origin before running privileged downloaded installer code. Alternatively use the official package-manager instructions. If Windows, prepare Linux under WSL2 first; **do not run these Linux commands directly in PowerShell**.
+Original evidence archive SHA-256: `c446996d7adb56012f5861a1d12c2ff60b82d8534b4c1f325d76e7a5f40450ca`.
 
-## Topology and routing policy
+Recompute the headline statistics directly from the archived formal trial summaries and timestamped replies (Python standard library only):
 
-```text
-  H1 192.0.2.10/24                        H2 198.51.100.10/24
-        |                                           |
-       R1 ---- cost 10 ---- R2 ---- cost 10 ---- R4
-        \                                           /
-         \---- cost 30 --- R3 ---- cost 10 --------/
+```bash
+python3 - <<'PY'
+import json, re, statistics as st
+from pathlib import Path
+sent = received = 0
+backup, restore, rtt, raw_rtt, spacing = [], [], [], [], []
+for i in range(1, 6):
+    p = Path('evidence/raw') / f'T{i:02d}'
+    d = json.loads((p / 'events_and_summary.json').read_text())
+    assert d['status'] == 'PASS' and not d['errors']
+    assert d['fault_attempted'] and d['restoration_verified']
+    e = {x['event']: x for x in d['events']}
+    t = lambda k: e[k]['elapsed_monotonic_s']
+    assert e['backup_path_observed']['yes'] and e['primary_path_restored']['yes']
+    b = 1000 * (t('backup_path_observed') - t('both_link_ends_disabled'))
+    r = t('primary_path_restored') - t('both_link_ends_restore_attempted')
+    s = d['probe_summary']
+    rows = re.findall(r'^\[(\d+(?:\.\d+)?)\].*bytes from .*icmp_seq=(\d+).*time=([\d.]+) ms',
+                      (p / 'ping_raw.txt').read_text(), re.M)
+    assert [int(x[1]) for x in rows] == list(range(1, 476))
+    assert (s['packets_transmitted'], s['packets_received']) == (475, len(rows))
+    sent += s['packets_transmitted']; received += s['packets_received']
+    backup.append(b); restore.append(r); rtt.append(s['rtt_ms']['avg'])
+    raw_rtt.extend(float(x[2]) for x in rows)
+    ts = [float(x[0]) for x in rows]
+    spacing.append(max(y-x for x,y in zip(ts, ts[1:])))
+    print(f'{p.name}: backup={b:.3f} ms, restore={r:.3f} s, RTT={rtt[-1]:.3f} ms')
+print(f'Sent={sent}; received={received}; loss={(sent-received)/sent:.2%}')
+for name, values in [('Backup ms', backup), ('Restoration s', restore), ('Mean RTT ms', rtt)]:
+    print(f'{name}: mean={st.mean(values):.6f}, sample SD={st.stdev(values):.6f}')
+print(f'Raw displayed RTT mean={st.mean(raw_rtt):.6f} ms')
+print(f'Max consecutive reply spacing={max(spacing):.6f} s')
+PY
 ```
 
-Every router participates in OSPF area 0. Host access ports are passive; only the four router-to-router point-to-point connections form adjacencies.
+This recomputes the key numerical results. The archived CSVs and figures are supplied for inspection; a separate full figure-generation program is not included.
 
-- Preferred path from H1 to H2 under steady state: **R1 -> R2 -> R4**, transit link cost sum **20**.
-- Backup path after disabling R2-R4: **R1 -> R3 -> R4**, transit link cost sum **40**.
-- Source and destination host-subnet interface costs are NOT included in the illustrative 20/40 comparisons. FRR routing table metrics for H2's prefix may therefore differ by the cost of R4's host-facing interface.
-- These are configured **OSPF costs**, not measured milliseconds, throughput or monetary charges.
-- Host routes exist on the endpoint containers; data-plane connectivity is tested separately.
-- Reserved IPv4 documentation ranges `192.0.2.0/24` and `198.51.100.0/24` are deliberately used for private lab examples.
+## Reproduce the experiment (dedicated Linux/WSL lab)
 
-### Address assignments
+Recorded environment: Ubuntu 24.04 under WSL2, Linux kernel `6.18.58.1-microsoft-standard-WSL2`, Docker Engine 29.10.1, Containerlab 0.83.0, Python 3.12.3, FRRouting 10.7.1_git. Image platform: linux/amd64. The runner expects `/usr/bin/docker`, `/usr/bin/sudo` and the local Docker socket. Run Python as the ordinary user, not root; it invokes Docker through `sudo -n` after `sudo -v`. No permanent privilege changes are required.
 
-| Link | Address 1 | Address 2 |
-|---|---|---|
-| R1-eth1 ↔ R2-eth1 | 10.0.12.1/30 | 10.0.12.2/30 |
-| R2-eth2 ↔ R4-eth1 | 10.0.24.1/30 | 10.0.24.2/30 |
-| R1-eth2 ↔ R3-eth1 | 10.0.13.1/30 | 10.0.13.2/30 |
-| R3-eth2 ↔ R4-eth2 | 10.0.34.1/30 | 10.0.34.2/30 |
-| H1-eth1 ↔ R1-eth3 | 192.0.2.10/24 | 192.0.2.1/24 |
-| H2-eth1 ↔ R4-eth3 | 198.51.100.10/24 | 198.51.100.1/24 |
+The deployed container image identifiers recorded in `container_identity.txt` and enforced by the runner are:
 
-## Step 1 — Static check
+- `quay.io/frrouting/frr:containerlab-10.7.1`: `sha256:f7d98e4faa24333c1fdb638f72678111de07a7aef90566132655dbadceca86c7`
+- `nicolaka/netshoot:v0.14`: `sha256:7f08c4aff13ff61a35d30e30c5c1ea8396eac6ab4ce19fd02d5a4b3b5d0d09a2`
 
-Run from inside this directory:
+Release tags alone are not immutable. Verify these identifiers; a different Docker image store may expose different identifiers for the platform image versus its index. Do not bypass the check without documenting the difference.
 
-```sh
-python3 scripts/verify_topology.py
+Use a dedicated environment with Docker running, the required kernel support available, and no existing lab named `ospf-resilience`. Containerlab creates network namespaces, veth links and local lab artifacts and may add SSH configuration. Do not run against production routers. On the recorded WSL environment `ip6_tables` had to be loaded with `sudo modprobe ip6_tables` before deployment. If this is not supported on another host, resolve the prerequisite before continuing.
+
+```bash
+sudo -v
+sudo containerlab deploy --runtime docker --topo ospf-resilience.runtime.clab.yml --skip-labdir-acl
 ```
 
-A successful result checks syntax fragments, costs, subnets and linkage data. **This does not prove the actual routing daemons start or converge.**
+Allow OSPF adjacencies to form. Inspect all routers with the following command; require exactly the two expected Full neighbors per router (R1/R4: 2.2.2.2 and 3.3.3.3; R2/R3: 1.1.1.1 and 4.4.4.4). Inspect H1 traceroute and verify the primary path before running any fault.
 
-## Step 2 — Deploy the lab
-
-```sh
-sudo containerlab deploy -t ospf-resilience.clab.yml
+```bash
+for r in r1 r2 r3 r4; do
+    sudo docker exec "clab-ospf-resilience-$r" vtysh -c 'show ip ospf neighbor'
+done
+sudo docker exec clab-ospf-resilience-h1 traceroute -n -I -q 1 -w 2 -m 8 198.51.100.10
+OUT=$(mktemp -d "$HOME/ospf-reproduction.XXXXXXXX")
+sudo -v && python3 scripts/run_trial_v2.py --trial CHECK --output-dir "$OUT" --check-only
 ```
 
-If Containerlab's `frr` kind is rejected, verify that the version is 0.80+ instead of converting syntax on the fly. Confirm the two host containers remain running.
+Require `CHECK_ONLY=PASS`. To run one fresh trial, use the same terminal and output directory:
 
-For clean redeploy after saving needed logs:
-
-```sh
-sudo containerlab destroy -t ospf-resilience.clab.yml --cleanup
-sudo containerlab deploy -t ospf-resilience.clab.yml
+```bash
+sudo -v && python3 scripts/run_trial_v2.py \
+  --trial T01 --output-dir "$OUT" \
+  --baseline-seconds 10 --failure-seconds 30 --recovery-seconds 35 --interval 0.20
 ```
 
-**Warning:** `--cleanup` removes the lab directory; do not keep unique evidence there. `results/` in this package is separate.
+Require `TRIAL=PASS` and recheck all Full adjacencies and the primary path before each subsequent trial (T02–T05). Keep new outputs outside the repository and never overwrite archived evidence. The runner attempts to restore both interfaces on errors; if restoration fails or execution is forcibly interrupted, verify both interfaces and the routing state before proceeding. It cannot guarantee restoration after power loss or an uncatchable process termination. A fresh run is expected to reproduce the scenario, not identical timings.
 
-## Step 3 — Prove a healthy baseline manually
+When finished, to remove only the dedicated lab, use `sudo containerlab destroy --runtime docker --topo ospf-resilience.runtime.clab.yml --keep-mgmt-net --cleanup`. This removes lab runtime containers and temporary artifacts, not the separate result directory. Do not use this command if other work relies on this named lab.
 
-```sh
-docker exec clab-ospf-resilience-r1 vtysh -c 'show ip ospf neighbor'
-docker exec clab-ospf-resilience-r1 vtysh -c 'show ip route 198.51.100.0/24'
-docker exec clab-ospf-resilience-h1 ping -n -c 5 198.51.100.10
-docker exec clab-ospf-resilience-h1 traceroute -n -w 1 -q 1 198.51.100.10
-```
+## Technical references
 
-The preferred R1 route should show next hop **10.0.12.2**. If not, stop and diagnose before trials. Check route preference, OSPF neighbors and interface addresses first. The management interface `eth0` must NOT be confused with lab data ports.
+- J. Moy, [RFC 2328: OSPF Version 2](https://www.rfc-editor.org/rfc/rfc2328).
+- [FRRouting documentation](https://docs.frrouting.org/).
+- [Containerlab documentation](https://containerlab.dev/).
 
-If the OS requires root for Docker, run trial commands from a terminal configured for Docker access; do not run the experiment against production routers.
-
-## Step 4 — One controlled failure and recovery trial
-
-```sh
-python3 scripts/run_trial.py --trial T01
-```
-
-The script:
-1. refuses to start unless R1's route to H2's prefix uses R2 and H1 can ping H2;
-2. records baseline FRR neighbors, forwarding routes, interface states and traceroute;
-3. runs timestamped ICMP probes;
-4. **sequentially** shuts R2 `eth2` and R4 `eth1`, which are the two endpoints of the same test link;
-5. records whether the backup next hop via R3 is observed;
-6. restores both ports in a `finally` block even if an error happens;
-7. captures the post-recovery route and raw logs, then creates a conservative JSON summary.
-
-Default planned observation periods: baseline 10 s, failure 30 s, restoration 35 s; probe interval 0.20 s. These values define our procedure, **not a predicted recovery duration**.
-
-Repeat at least five times, with distinct labels:
-
-```sh
-python3 scripts/run_trial.py --trial T02
-python3 scripts/run_trial.py --trial T03
-python3 scripts/run_trial.py --trial T04
-python3 scripts/run_trial.py --trial T05
-python3 scripts/aggregate.py
-```
-
-Do not run trials concurrently. Wait until the preferred route has restored before the next run. The trial script checks for route restoration and will flag failures rather than silently accepting them.
-
-### Manual recovery if the tool exits unexpectedly
-
-```sh
-docker exec clab-ospf-resilience-r2 ip link set dev eth2 up
-docker exec clab-ospf-resilience-r4 ip link set dev eth1 up
-```
-
-### What counts as a result?
-
-- `events_and_summary.json`: timestamps, route changes observed and conservative ping statistics.
-- `ping_raw.txt`: raw timestamped ping output; retained even if all pings succeed.
-- `00_baseline.txt`, `01_during_failure.txt`, `02_after_recovery.txt`: routing and interface evidence.
-- `results/all_trials.csv`: actual measured trials only. Do not populate missing rows with guessed data.
-
-The ICMP reply gaps and packet loss estimate **end-to-end reachability interruption**, not direct FRR control-plane convergence timing. Packet cadence, host scheduling, and Docker overhead constrain time resolution. Also, a controlled administrative shutdown is not a silent failure or physical cable impairment. Every claim in the eventual paper must acknowledge those constraints.
-
-## Step 5 — Document reproducibility
-
-Record and archive:
-
-```sh
-uname -a
-sudo containerlab version
-docker version
-docker image inspect quay.io/frrouting/frr:containerlab-10.7.1 --format '{{.Id}}'
-docker image inspect nicolaka/netshoot:v0.14 --format '{{.Id}}'
-```
-
-Store the exact lab YAML, the four `configs/*.conf`, `results/*`, and any corrections together. Do not change OSPF metrics or probe parameters mid-series without recording a new experiment variant.
-
-## Report integration (after actual execution)
-
-- Keep the six+ reviewed scholarly papers as the primary evidence base.
-- Present this as a **supplementary emulation** and describe tool versions, topology, route costs, failure injection, probe interval, and repetitions.
-- A small measured table may list route before/during/after, dropped probes, and observations; use only real logs.
-- Do not equate a routing-table change with complete network convergence, and do not statistically pool incompatible papers' time measurements.
-- If the lab cannot run reliably, omit the empirical result rather than inventing data; a robust review paper remains valid.
+These are technical references for the lab; the accompanying assignment literature review provides its own scholarly references.
